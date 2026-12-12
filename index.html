@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>اپلیکیشن حرفه‌ای | PWA</title>
+
+  <!-- PWA Manifest -->
+  <link rel="manifest" href="manifest.json" />
+
+  <!-- App Icons (Fallback / iOS touch icon) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+
+  <!-- Theme / Mobile Status Bar -->
+  <meta name="theme-color" content="#2563eb" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PWA Pro" />
+  <meta name="description" content="یک استارتر کیت حرفه‌ای برای ساخت اپلیکیشن قابل نصب، آفلاین و موبایل‌محور" />
+
+  <style>
+    :root {
+      --primary: #2563eb;
+      --primary-dark: #1d4ed8;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --success: #16a34a;
+      --border: #e2e8f0;
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 96px;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 24px 16px;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 46px 20px 30px;
+      border-radius: 0 0 36px 36px;
+      text-align: center;
+    }
+
+    header .logo {
+      font-size: 52px;
+      margin-bottom: 12px;
+    }
+
+    header h1 { font-size: 28px; font-weight: 800; }
+
+    header p { opacity: .88; margin-top: 8px; font-size: 15px; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 22px;
+      margin: 22px 0;
+    }
+
+    .card h2 { font-size: 18px; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      background: #eef2ff;
+      color: var(--primary);
+    }
+
+    .status-pill .dot {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: var(--muted);
+    }
+    .status-pill.online .dot { background: var(--success); }
+    .status-pill.offline .dot { background: #dc2626; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 14px;
+      padding: 14px 22px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s ease, box-shadow .12s ease;
+    }
+
+    .btn:active { transform: scale(.97); }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--primary-dark); box-shadow: 0 8px 20px rgba(37,99,235,.35); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
+
+    .muted { color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .feature {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+
+    .feature .icon { font-size: 26px; }
+    .feature .title { font-weight: 700; margin-top: 6px; font-size: 14px; }
+    .feature p { font-size: 12px; color: var(--muted); margin-top: 4px; line-height: 1.6; }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13px;
+      margin-top: 26px;
+      line-height: 1.9;
+    }
+
+    #updateBanner {
+      display: none;
+      position: fixed;
+      left: 16px; right: 16px;
+      bottom: 16px;
+      background: var(--text);
+      color: #fff;
+      border-radius: 16px;
+      padding: 16px 18px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.35);
+      z-index: 50;
+    }
+
+    #updateBanner .row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+    @media (min-width: 640px) {
+      header { padding: 56px 20px 40px; border-radius: 0 0 44px 44px; }
+      header h1 { font-size: 34px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">📱</div>
+    <h1>اپلیکیشن حرفه‌ای</h1>
+    <p>استارتر کیت PWA — قابلیت نصب، آفلاین و سرعت بالا</p>
+  </header>
+
+  <main class="container">
+
+    <!-- نوار وضعیت اتصال و نصب -->
+    <section class="card">
+      <h2>🛠️ وضعیت اپلیکیشن</h2>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <span id="netStatus" class="status-pill"><span class="dot"></span> در حال بررسی اتصال…</span>
+        <span id="installState" class="status-pill"><span class="dot" style="background:var(--primary)"></span> نصب</span>
+      </div>
+
+      <div class="actions">
+        <button id="installBtn" class="btn btn-primary" disabled>⬇️ نصب اپلیکیشن</button>
+        <button id="checkSwBtn" class="btn btn-ghost">🔄 بررسی Service Worker</button>
+      </div>
+      <p id="installHint" class="muted" style="margin-top:12px;">
+        کاربرگه (Service Worker) پس از بارگذاری اول ثبت می‌شود و آفلاین را فعال می‌کند.
+      </p>
+    </section>
+
+    <!-- ویژگی‌های استارتر کیت -->
+    <section class="card">
+      <h2>✨ امکانات این استارتر کیت</h2>
+      <div class="feature-grid">
+        <div class="feature">
+          <div class="icon">📶</div>
+          <div class="title">کار آفلاین</div>
+          <p>استراتژی Cache-First با Service Worker</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🧩</div>
+          <div class="title">قابل نصب</div>
+          <p>Manifest کامل + آیکون‌های استاندارد</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🗄️</div>
+          <div class="title">ذخیره‌سازی</div>
+          <p>پوشش حرفه‌ای IndexedDB در db.js</p>
+        </div>
+        <div class="feature">
+          <div class="icon">🚀</div>
+          <div class="title">طراحی ریسپانسیو</div>
+          <p>موبایل و دسکتاپ با HTML5 تمیز</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- نمایش دموی ذخیره‌سازی داده -->
+    <section class="card">
+      <h2>💾 دموی ذخیره‌سازی IndexedDB</h2>
+      <div class="actions">
+        <button id="dbSaveBtn" class="btn-primary btn">ذخیره یک پیام</button>
+        <button id="dbLoadBtn" class="btn-ghost btn">نمایش پیام‌ها</button>
+        <button id="dbClearBtn" class="btn-ghost btn">پاک کردن</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+      <div id="dbOutput" class="muted">هنوز داده‌ای ذخیره نشده است.</div>
+    </section>
+
+    <footer>
+      ساخته‌شده با 💙 برای پروژه‌های حرفه‌ای<br />
+      این قالب را می‌توانید روی دسکتاپ و موبایل نصب و به‌صورت آفلاین استفاده کنید.
+    </footer>
+  </main>
+
+  <!-- بنر آپدیت -->
+  <div id="updateBanner">
+    <div class="row">
+      <span>🆕 نسخه جدید در دسترس است. برای اعمال، بارگذاری دوباره کنید.</span>
+      <button id="reloadBtn" class="btn btn-ghost" style="background:#fff;color:var(--text);padding:10px 14px;">بروزرسانی</button>
+    </div>
+  </div>
+
+  <!-- ماژول دیتابیس -->
+  <script src="db.js"></script>
+
+  <script>
+    "use strict";
+
+    /* ============ ۱) وضعیت اتصال اینترنت ============ */
+    const netStatus = document.getElementById("netStatus");
+    function updateNetStatus() {
+      const online = navigator.onLine;
+      netStatus.className = "status-pill " + (online ? "online" : "offline");
+      netStatus.innerHTML =
+        '<span class="dot"></span> ' + (online ? "آنلاین" : "آفلاین");
+    }
+    window.addEventListener("online", updateNetStatus);
+    window.addEventListener("offline", updateNetStatus);
+    updateNetStatus();
+
+    /* ============ ۲) ثبت Service Worker ============ */
+    let swRegistration = null;
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", async () => {
+        try {
+          swRegistration = await navigator.serviceWorker.register("sw.js");
+          console.log("✅ Service Worker registered:", swRegistration.scope);
+          document.getElementById("installHint").textContent =
+            "✔ کاربرگه با موفقیت ثبت شد؛ حالت آفلاین فعال است.";
+        } catch (err) {
+          console.error("❌ Service Worker error:", err);
+          document.getElementById("installHint").textContent =
+            "⚠ ثبت کاربرگه ناموفق بود. مطمئن شوید روی یک سرور محلی (مثل Live Server) اجرا می‌کنید.";
+        }
+      });
+
+      // بررسی آپدیت جدید
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        showUpdateBanner();
+      });
+    } else {
+      document.getElementById("installHint").textContent =
+        "مرورگر شما از Service Worker پشتیبانی نمی‌کند.";
+    }
+
+    /* دکمه بررسی SW */
+    document.getElementById("checkSwBtn").addEventListener("click", async () => {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      const msg =
+        regs.length > 0
+          ? "✔ " + regs.length + " کاربرگه ثبت شده است."
+          : "✖ هیچ کاربرگه‌ای ثبت نشده است. صفحه را دوباره بارگذاری کنید.";
+      document.getElementById("installHint").textContent = msg;
+    });
+
+    /* ============ ۳) دکمه نصب (A2HS) ============ */
+    let deferredPrompt = null;
+    const installBtn = document.getElementById("installBtn");
+    const installState = document.getElementById("installState");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault(); // از پرامپت خودکار مرورگر جلوگیری می‌کنیم
+      deferredPrompt = e;
+      installBtn.disabled = false;
+      installState.className = "status-pill";
+      installState.innerHTML =
+        '<span class="dot" style="background:var(--success)"></span> قابل نصب';
+    });
+
+    installBtn.addEventListener("click", async () => {
+      if (!deferredPrompt) {
+        alert("این مرورگر دکمه نصب را پشتیبانی نمی‌کند. از Chrome استفاده کنید.");
+        return;
+      }
+      deferredPrompt.prompt();
+      const choice = await deferredPrompt.userChoice;
+      console.log("Install choice:", choice.outcome);
+      deferredPrompt = null;
+      installBtn.disabled = true;
+      installState.innerHTML =
+        '<span class="dot" style="background:var(--success)"></span> نصب شد';
+    });
+
+    // if بر روی iOS: راهنمای افزودن به صفحه اصلی
+    const isIOS =
+      /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase()) &&
+      !window.MSStream;
+    if (isIOS && !navigator.standalone) {
+      installBtn.disabled = true;
+      installState.innerHTML =
+        '<span class="dot"></span> از دکمه Share → Add to Home Screen استفاده کنید';
+    }
+
+    /* ============ ۴) بنر آپدیت ============ */
+    const banner = document.getElementById("updateBanner");
+    function showUpdateBanner() {
+      banner.style.display = "block";
+    }
+    document.getElementById("reloadBtn").addEventListener("click", () => {
+      location.reload();
+    });
+
+    /* ============ ۵) دموی IndexedDB (از db.js) ============ */
+    const dbOutput = document.getElementById("dbOutput");
+
+    document.getElementById("dbSaveBtn").addEventListener("click", async () => {
+      const message = {
+        text: "پیام ذخیره‌شده در ساعت " + new Date().toLocaleTimeString("fa-IR"),
+        time: Date.now(),
+      };
+      const id = await DB.notes.add(message);
+      dbOutput.innerHTML = "✔ ذخیره شد (id=" + id + ")";
+    });
+
+    document.getElementById("dbLoadBtn").addEventListener("click", async () => {
+      try {
+        const notes = await DB.notes.getAll();
+        if (!notes || notes.length === 0) {
+          dbOutput.innerHTML = "داده‌ای ذخیره نشده است.";
+        } else {
+          dbOutput.innerHTML =
+            "<b>پیام‌های ذخیره‌شده:</b><br>" +
+            notes
+              .map(
+                (n) =>
+                  "• " +
+                  n.id +
+                  " — " +
+                  n.text +
+                  '<br><span style="color:var(--muted);font-size:12px;">' +
+                  new Date(n.time).toLocaleString("fa-IR") +
+                  "</span>"
+              )
+              .join("<br>");
+        }
+      } catch (err) {
+        dbOutput.innerHTML = "خطا در خواندن: " + err.message;
+      }
+    });
+
+    document.getElementById("dbClearBtn").addEventListener("click", async () => {
+      await DB.notes.clear();
+      dbOutput.innerHTML = "همه پیام‌ها پاک شدند.";
+    });
+  </script>
+</body>
+</html>
